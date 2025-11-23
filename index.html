@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Trending.ph</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f6fa;
+            min-height: 100vh;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-header {
+            padding: 0 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ff9500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .nav-item {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: #ff9500;
+        }
+
+        .nav-item.active {
+            background: rgba(255, 149, 0, 0.2);
+            border-left-color: #ff9500;
+        }
+
+        .nav-icon {
+            font-size: 1.2rem;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: 260px;
+            padding: 2rem;
+            min-height: 100vh;
+        }
+
+        /* ===== HEADER ===== */
+        .top-header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .header-title h1 {
+            color: #1e3c72;
+            font-size: 1.8rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* ===== STATS CARDS ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .stat-info h3 {
+            color: #666;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .stat-icon.blue { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .stat-icon.orange { background: linear-gradient(135deg, #ff9500 0%, #ff6b00 100%); }
+        .stat-icon.green { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .stat-icon.red { background: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%); }
+
+        /* ===== CONTENT SECTIONS ===== */
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .section-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .section-header h2 {
+            color: #1e3c72;
+            font-size: 1.5rem;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff9500 0%, #ff6b00 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(255, 149, 0, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 149, 0, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        /* ===== FORM STYLES ===== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #1e3c72;
+            font-size: 0.9rem;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            padding: 0.8rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #ff9500;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* ===== PRODUCT LIST ===== */
+        .products-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .products-table th,
+        .products-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .products-table th {
+            background: #f8f9fa;
+            color: #1e3c72;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .products-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .product-img-small {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-small {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+        }
+
+        /* ===== MODAL ===== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .modal-header h3 {
+            color: #1e3c72;
+            font-size: 1.5rem;
+        }
+
+        .close-modal {
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #999;
+            transition: color 0.3s;
+        }
+
+        .close-modal:hover {
+            color: #333;
+        }
+
+        /* ===== NOTIFICATIONS ===== */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: none;
+            z-index: 3000;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .products-table {
+                font-size: 0.85rem;
+            }
+
+            .products-table th,
+            .products-table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NOTIFICATION -->
+    <div id="notification" class="notification"></div>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                🛍️ Trending.ph
+            </div>
+        </div>
+        <ul class="sidebar-nav">
+            <li class="nav-item active" data-section="dashboard">
+                <span class="nav-icon">📊</span>
+                <span>Dashboard</span>
+            </li>
+            <li class="nav-item" data-section="products">
+                <span class="nav-icon">📦</span>
+                <span>Products</span>
+            </li>
+            <li class="nav-item" data-section="orders">
+                <span class="nav-icon">🛒</span>
+                <span>Orders</span>
+            </li>
+            <li class="nav-item" data-section="settings">
+                <span class="nav-icon">⚙️</span>
+                <span>Settings</span>
+            </li>
+            <li class="nav-item" data-section="logout">
+                <span class="nav-icon">🚪</span>
+                <span>Logout</span>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        <!-- HEADER -->
+        <header class="top-header">
+            <div class="header-title">
+                <h1>Admin Dashboard</h1>
+            </div>
+            <div class="header-actions">
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <div>
+                        <strong>Admin</strong>
+                        <div style="font-size: 0.85rem; color: #666;">Administrator</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- DASHBOARD SECTION -->
+        <section id="dashboard-section" class="content-section active">
+            <!-- STATS CARDS -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Products</h3>
+                        <div class="stat-value" id="totalProducts">0</div>
+                    </div>
+                    <div class="stat-icon blue">📦</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Total Revenue</h3>
+                        <div class="stat-value">₱<span id="totalRevenue">0</span></div>
+                    </div>
+                    <div class="stat-icon orange">💰</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Active Orders</h3>
+                        <div class="stat-value" id="activeOrders">0</div>
+                    </div>
+                    <div class="stat-icon green">✓</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Page Views</h3>
+                        <div class="stat-value" id="pageViews">0</div>
+                    </div>
+                    <div class="stat-icon red">👁️</div>
+                </div>
+            </div>
+
+            <!-- RECENT ACTIVITY -->
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>Recent Activity</h2>
+                </div>
+                <div id="recentActivity">
+                    <p style="color: #666;">No recent activity</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRODUCTS SECTION -->
+        <section id="products-section" class="content-section">
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>Manage Products</h2>
+                    <button class="btn btn-primary" id="addProductBtn">
+                        <span>+</span> Add New Product
+                    </button>
+                </div>
+                <div id="productsTableContainer">
+                    <table class="products-table">
+                        <thead>
+                            <tr>
+                                <th>Image</th>
+                                <th>Product Name</th>
+                                <th>Price</th>
+                                <th>Link</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: #666;">Loading products...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ORDERS SECTION -->
+        <section id="orders-section" class="content-section">
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>Order Management</h2>
+                </div>
+                <p style="color: #666;">Order tracking feature coming soon...</p>
+            </div>
+        </section>
+
+        <!-- SETTINGS SECTION -->
+        <section id="settings-section" class="content-section">
+            <div class="section-card">
+                <div class="section-header">
+                    <h2>Store Settings</h2>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Store Name</label>
+                        <input type="text" value="Trending.ph" id="storeName">
+                    </div>
+                    <div class="form-group">
+                        <label>Admin Email</label>
+                        <input type="email" placeholder="admin@trending.ph">
+                    </div>
+                    <div class="form-group">
+                        <label>Currency</label>
+                        <input type="text" value="PHP (₱)">
+                    </div>
+                    <div class="form-group">
+                        <label>Time Zone</label>
+                        <input type="text" value="Asia/Manila">
+                    </div>
+                </div>
+                <button class="btn btn-success">Save Settings</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- PRODUCT MODAL -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Product</h3>
+                <span class="close-modal" id="closeModal">×</span>
+            </div>
+            <form id="productForm">
+                <div class="form-group">
+                    <label>Product Name *</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label>Image URL *</label>
+                    <input type="url" id="productImage" required>
+                </div>
+                <div class="form-group">
+                    <label>Price (₱) *</label>
+                    <input type="number" id="productPrice" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Buy Now Link *</label>
+                    <input type="url" id="productLink" required>
+                </div>
+                <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                    <button type="submit" class="btn btn-primary">Save Product</button>
+                    <button type="button" class="btn btn-secondary" id="cancelModal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FIREBASE SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getDatabase, ref, onValue, push, set, remove, update } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCpEt7FsyJoZo1B6UCEk_GtpoYHLWq5T7M",
+            authDomain: "onlinestore-6c8da.firebaseapp.com",
+            databaseURL: "https://onlinestore-6c8da-default-rtdb.firebaseio.com",
+            projectId: "onlinestore-6c8da",
+            storageBucket: "onlinestore-6c8da.firebasestorage.app",
+            messagingSenderId: "812211292370",
+            appId: "1:812211292370:web:ddbda3a7b5036bc8e1850b",
+            measurementId: "G-MBCNX1262B"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+        const productsRef = ref(database, 'products');
+
+        let currentEditId = null;
+
+        // Notification function
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.background = type === 'success' ? '#28a745' : '#dc3545';
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const section = this.getAttribute('data-section');
+                
+                if (section === 'logout') {
+                    if (confirm('Are you sure you want to logout?')) {
+                        window.location.href = 'index.html';
+                    }
+                    return;
+                }
+
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+
+                document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+                document.getElementById(`${section}-section`).classList.add('active');
+            });
+        });
+
+        // Product Modal
+        const productModal = document.getElementById('productModal');
+        const addProductBtn = document.getElementById('addProductBtn');
+        const closeModal = document.getElementById('closeModal');
+        const cancelModal = document.getElementById('cancelModal');
+        const productForm = document.getElementById('productForm');
+
+        addProductBtn.addEventListener('click', () => {
+            document.getElementById('modalTitle').textContent = 'Add New Product';
+            productForm.reset();
+            currentEditId = null;
+            productModal.classList.add('active');
+        });
+
+        closeModal.addEventListener('click', () => {
+            productModal.classList.remove('active');
+        });
+
+        cancelModal.addEventListener('click', () => {
+            productModal.classList.remove('active');
+        });
+
+        // Save Product
+        productForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const productData = {
+                name: document.getElementById('productName').value.trim(),
+                image: document.getElementById('productImage').value.trim(),
+                price: parseFloat(document.getElementById('productPrice').value),
+                link: document.getElementById('productLink').value.trim(),
+                createdAt: Date.now()
+            };
+
+            try {
+                if (currentEditId) {
+                    await update(ref(database, `products/${currentEditId}`), productData);
+                    showNotification('Product updated successfully!');
+                } else {
+                    await push(productsRef, productData);
+                    showNotification('Product added successfully!');
+                }
+                productModal.classList.remove('active');
+                productForm.reset();
+            } catch (error) {
+                showNotification('Error saving product: ' + error.message, 'error');
+            }
+        });
+
+        // Render Products Table
+        function renderProductsTable(products) {
+            const tbody = document.getElementById('productsTableBody');
+            
+            if (!products || Object.keys(products).length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: #666;">No products found. Click "Add New Product" to get started.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = Object.entries(products).map(([id, product]) => `
+                <tr>
+                    <td><img src="${product.image}" alt="${product.name}" class="product-img-small" onerror="this.src='https://via.placeholder.com/60'"></td>
+                    <td><strong>${product.name}</strong></td>
+                    <td><strong style="color: #ff9500;">₱${product.price.toFixed(2)}</strong></td>
+                    <td><a href="${product.link}" target="_blank" style="color: #1e3c72; font-size: 0.85rem;">View Link</a></td>
+                    <td>
+                        <div class="product-actions">
+                            <button class="btn btn-small btn-secondary" onclick="editProduct('${id}')">Edit</button>
+                            <button class="btn btn-small btn-danger" onclick="deleteProduct('${id}')">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Update Stats
+        function updateStats(products) {
+            const totalProducts = products ? Object.keys(products).length : 0;
+            const totalRevenue = products ? Object.values(products).reduce((sum, p) => sum + (p.price || 0), 0) : 0;
+            
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('totalRevenue').textContent = totalRevenue.toFixed(2);
+            document.getElementById('activeOrders').textContent = Math.floor(Math.random() * 50);
+            document.getElementById('pageViews').textContent = Math.floor(Math.random() * 1000);
+        }
+
+        // Edit Product
+        window.editProduct = async (id) => {
+            const productRef = ref(database, `products/${id}`);
+            onValue(productRef, (snapshot) => {
+                const product = snapshot.val();
+                if (product) {
+                    document.getElementById('modalTitle').textContent = 'Edit Product';
+                    document.getElementById('productName').value = product.name;
+                    document.getElementById('productImage').value = product.image;
+                    document.getElementById('productPrice').value = product.price;
+                    document.getElementById('productLink').value = product.link;
+                    currentEditId = id;
+                    productModal.classList.add('active');
+                }
+            }, { onlyOnce: true });
+        };
+
+        // Delete Product
+        window.deleteProduct = async (id) => {
+            if (confirm('Are you sure you want to delete this product?')) {
+                try {
+                    await remove(ref(database, `products/${id}`));
+                    showNotification('Product deleted successfully!');
+                } catch (error) {
+                    showNotification('Error deleting product: ' + error.message, 'error');
+                }
+            }
+        };
+
+        // Firebase Real-time Listener
+        onValue(productsRef, (snapshot) => {
+            const products = snapshot.val();
+            renderProductsTable(products);
+            updateStats(products);
+        });
+    </script>
+</body>
+</html>
